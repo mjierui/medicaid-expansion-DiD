@@ -3,6 +3,7 @@ library(dplyr)
 library(sandwich)
 library(ggplot2)
 library(lmtest)
+library(gt)
 
 folder <- "Practice_Data"
 data <- read_csv((paste0(folder, "/medicaid_states.csv")))
@@ -101,5 +102,45 @@ pre <- main |>
   )
 
 diff_model <- lm(pct_uninsured ~ factor(state) + factor(year) + drift, data = pre)
-summary(diff_model)$coefficients
-     
+summary(diff_model)$coefficients["drift", ]
+
+diff_model |> coefci("drift", vcov = vcovCL(diff_model, cluster = ~state), df =45)
+
+placebo <- lm(pct_uninsured ~ factor(state) + factor(year) + fake, data = pre)
+summary(placebo)$coefficients["fake", ]
+
+placebo |> coefci("fake", vcov = vcovCL(placebo, cluster = ~state), df = 45)
+
+#7. --- Make a table ----
+get_row <- function(model, term, label) {
+  V  <- vcovCL(model, cluster = ~state)
+  ci <- coefci(model, term, vcov. = V, df = 45)
+  p  <- coeftest(model, vcov. = V, df = 45)[term, 4]     # 4th column is the P value
+  
+  tibble(
+    analysis = label,
+    estimate = sprintf("%.2f", coef(model)[term]),
+    ci       = sprintf("%.2f to %.2f", ci[1], ci[2]),
+    p_value  = ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
+  )
+}
+
+my_table <- bind_rows(
+  get_row(model,      "post",   "Average, 2014–2015"),
+  get_row(es,         "ev2014", "2014 vs 2013"),
+  get_row(es,         "ev2015", "2015 vs 2013"),
+  get_row(diff_model, "drift",  "Pre-trend per year, 2010–2013")
+) |>
+  gt() |>
+  tab_header(title = "Medicaid expansion and the uninsured rate among low-income adults") |>
+  cols_label(
+    analysis = "",
+    estimate = "Difference (points)",
+    ci       = "95% CI",
+    p_value  = "P value"
+  ) |>
+  cols_align("right", columns = c(estimate, ci, p_value)) |>
+  tab_source_note("Models include state and year fixed effects, with standard errors clustered by state (46 states, 2010–2015). Source: Census Bureau SAHIE; KFF.")
+
+my_table
+
