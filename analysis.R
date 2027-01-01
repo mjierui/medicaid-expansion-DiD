@@ -63,35 +63,58 @@ results <- es |>
 
 
 #5.1 Graph the general trend
-ggplot(trends, aes(x = year, y = avg, color = group)) +
-  geom_vline(xintercept = as.Date("2013-07-01"), linetype = "dashed") +
+#5 ---- Shared figure style ----
+theme_figure <- function() {
+  theme_classic(base_size = 12, base_family = "Times New Roman") +
+    theme(
+      plot.title          = element_text(size = 12),
+      plot.title.position = "plot",              # line the title up with the left edge
+      axis.text           = element_text(color = "black", size = 11),
+      axis.ticks          = element_line(color = "black"),
+      axis.title.y        = element_text(margin = margin(r = 8)),
+      legend.position     = "none"               # lines are labeled directly
+    )
+}
+
+#5.1 ---- Trends ----
+trend_plot <- trends |>
+  ggplot(aes(x = year, y = avg, shape = group)) +
+  geom_vline(xintercept = as.Date("2013-07-01"), linetype = "dashed", color = "gray60") +
+  geom_line(linewidth = 0.6) +
+  geom_point(size = 2.8, fill = "white") +
+  geom_text(data = filter(trends, year == as.Date("2012-01-01")),   # label each line once
+            aes(label = paste(group, "states")),
+            vjust = -1.3, family = "Times New Roman", size = 4) +
+  annotate("text", x = as.Date("2013-08-01"), y = 48, label = "Medicaid expansion",
+           hjust = 0, family = "Times New Roman", size = 3.8) +
+  scale_shape_manual(values = c("Comparison" = 21, "Expansion" = 16)) +   # open, filled
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2.5) +
-  scale_color_manual(values = c("Comparison" = "#E69F00", "Expansion" = "#0072B2")) +
-  coord_cartesian(ylim = c(0, 50)) +
-  labs(
-    title = "Uninsured rate among low-income adults",
-    x     = NULL,
-    y     = "Percent uninsured (state average)",
-    color = NULL
-  ) +
-  theme_classic()
-#5.2  Grapht the event study
-results |>
+  scale_y_continuous(limits = c(0, 50), expand = c(0, 0)) +
+  labs(title = expression(bold("Figure 1.") ~ "Uninsured rate among low-income adults, 2010–2015"),
+       x = NULL, y = "Uninsured, %") +
+  theme_figure()
+
+trend_plot
+
+#5.2 ---- Event study ----
+es_plot <- results |>
   add_row(year = 2013, estimate = 0) |>
   ggplot(aes(x = year, y = estimate)) +
   geom_hline(yintercept = 0, color = "gray60") +
   geom_vline(xintercept = 2013.5, linetype = "dashed", color = "gray60") +
-  geom_errorbar(aes(ymin = low, ymax = high), width = 0.12, na.rm = TRUE) +
-  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0.1, linewidth = 0.5, na.rm = TRUE) +
+  geom_point(size = 2.8) +
+  annotate("text", x = 2013.58, y = 1.6, label = "Medicaid expansion",
+           hjust = 0, family = "Times New Roman", size = 3.8) +
   scale_x_continuous(breaks = 2010:2015) +
-  labs(
-    title = "Change in the uninsured gap since 2013",
-    x     = NULL,
-    y     = "Percentage points"
-  ) +
-  theme_classic()
+  scale_y_continuous(limits = c(-9, 2), breaks = seq(-8, 2, 2),
+                     labels = scales::label_number(style_negative = "minus")) +
+  labs(title = expression(bold("Figure 2.") ~ "Change in the expansion–comparison gap since 2013"),
+       x = NULL, y = "Difference, percentage points") +
+  theme_figure()
+
+es_plot
+
 #6 ---- Pre-Trend Analysis ----
 pre <- main |>
   filter(year < as.Date("2014-01-01")) |>
