@@ -18,7 +18,7 @@ Differences in differences with state- and year-fixed effects. Assumes parallel 
 
 
 ## Results
-
+![Final-Table](tables/table1.png)
 ## Limitations
 
 ## How to run
