@@ -1,6 +1,8 @@
+
 ## Did Medicaid expansion set forth by the Affordable Care Act (ACA) decrease uninsured rates in among low-income adults?
 
 ### Answer: Expansion was associated with a 4.5 point decrease in uninsured rate (95% CI: -7.0 to -1.9)
+![Pre-Trend](graphs/trend.png)
 
 ![Event Study](graphs/es.png)
 
@@ -14,7 +16,6 @@ Expansion: KFF
 ## Method
 Differences in differences with state- and year-fixed effects. Assumes parallel trends between expansion and comparison states in order to facilitate inference.
 
-![Pre-Trend](graphs/trend.png)
 
 ## Results
 
