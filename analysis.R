@@ -165,5 +165,5 @@ my_table <- bind_rows(
   cols_align("right", columns = c(estimate, ci, p_value)) |>
   tab_source_note("Models include state and year fixed effects, with standard errors clustered by state (46 states, 2010–2015). Source: Census Bureau SAHIE; KFF.")
 
-my_table
+final_table <- my_table |> theme_article()
 
