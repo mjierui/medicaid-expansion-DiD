@@ -167,3 +167,14 @@ my_table <- bind_rows(
 
 final_table <- my_table |> theme_article()
 
+#8 ---- Sensitivity Analysis ----
+# Exclude states that completely or partialy rolled out expansions prior to 2014
+no_pre <- main |>
+  filter(!state %in% c("Delaware", "District of Columbia", "Massachusetts",
+           "New York", "Vermont")
+  )
+
+no_pre_model <- lm(pct_uninsured ~ post + factor(state) + factor(year), data = no_pre)
+summary(no_pre_model)$coefficients["post", ]
+
+no_pre_model |> coefci("post", vcov = vcovCL(no_pre_model, cluster = ~state), df = 40)
